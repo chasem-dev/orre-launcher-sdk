@@ -56,12 +56,18 @@ class Campaign(unittest.TestCase):
             sdk.overlay(self.root, sdk.project(self.root), self.root.parent / "engine")
             self.assertEqual(run.call_args.args[0][3], str(sdk.SDK / "register.py"))
         self.assertEqual((self.root / "preview/assets/map.bin").read_bytes(), b"map")
-        (self.root / "src/game/other.h").symlink_to(self.file)
-        with self.assertRaisesRegex(ValueError, "Unexpected link"):
-            sdk.project(self.root)
-        (self.root / "src/game/other.h").unlink()
         (self.root / "src/game.c").unlink()
         with self.assertRaisesRegex(ValueError, "Missing src/game.c"):
+            sdk.project(self.root)
+
+    def test_reject_source_link(self):
+        try:
+            (self.root / "src/game/other.h").symlink_to(self.file)
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314:
+                self.skipTest("Windows has not granted permission to create symbolic links")
+            raise
+        with self.assertRaisesRegex(ValueError, "Unexpected link"):
             sdk.project(self.root)
 
     def test_tracked_tools_cannot_run(self):

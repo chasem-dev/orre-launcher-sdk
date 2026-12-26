@@ -4,7 +4,7 @@ Keep the SDK separate from campaign repositories. Run these commands from the tr
 
 | Command | Result |
 | --- | --- |
-| `./orre init ../my-quest` | Create a project without executable scripts. |
+| `./orre init ../my-quest` | Create an XD project. Add `--engine colosseum` for Colosseum. |
 | `./orre validate ../my-quest` | Inspect the manifest and allowed source paths offline. |
 | `./orre check ../my-quest` | Install the game interface on the pinned engine export. |
 | `./orre build ../my-quest` | Compile the game and verify the declared files. |
@@ -44,9 +44,9 @@ pacman -S --needed git make util-linux mingw-w64-x86_64-gcc mingw-w64-x86_64-cma
 
 ## Manifest and inputs
 
-In `orre.json`, set `sdkRelease` to the exact version in `src/orre-sdk/VERSION`. Use `sdkVersion` 1, `engine` of `xd` and `recipe` of `game`. Set a nonempty `name`, a lowercase hyphenated `id`, a `major.minor.patch` version and a `status` of `development`, `early-access` or `stable`.
+In `orre.json`, set `sdkRelease` to the exact version in `src/orre-sdk/VERSION`. Use `sdkVersion` 1, `engine` of `xd` or `colosseum` and `recipe` of `game`. Set a nonempty `name`, a lowercase hyphenated `id`, a `major.minor.patch` version and a `status` of `development`, `early-access` or `stable`.
 
-Declare input keys in `inputs.check`, `inputs.build` and `inputs.play`. Build must include all images used for checks or play. Play requires XD and cannot require a cartridge. The SDK checks image headers before each phase.
+Declare input keys in `inputs.check`, `inputs.build` and `inputs.play`. Build must include all images used for checks or play. Play requires the selected engine disc and cannot require a cartridge. Colosseum projects use exactly `["colosseum"]` for both build and play. The SDK checks image headers before each phase.
 
 | Key | Image | Default location | Override |
 | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ Declare input keys in `inputs.check`, `inputs.build` and `inputs.play`. Build mu
 | `colosseum` | US Colosseum, revision 0 | `discs/GC6E01.iso` | `ORRE_COLOSSEUM` |
 | `ultra` | Decrypted Ultra Sun or Ultra Moon | `discs/ultra.3ds` | `ORRE_ULTRA` |
 
-Set absolute paths in your shell. The SDK ignores project `local.env` files. Set `ORRE_PROFILE` to override the default `~/.local/share/<id>-xd` directory.
+Set absolute paths in your shell. The SDK ignores project `local.env` files. Set `ORRE_PROFILE` to override the default `~/.local/share/<id>-<engine>` directory.
 
 ## Customize a campaign
 

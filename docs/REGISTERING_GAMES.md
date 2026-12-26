@@ -1,6 +1,6 @@
-# Registering a game on the XD engine
+# Registering an XD or Colosseum game
 
-There are two registration steps. The launcher team reviews a public source revision for the Orre Expanded shelf. The executable compiled from that revision registers one game with XD at startup. Each game gets a separate executable and save profile. Ordinary XD builds never install these hooks.
+There are two registration steps. The launcher team reviews a public source revision for the Orre Expanded shelf. The executable compiled from that revision registers one game with the selected host at startup. Each game gets a separate executable and save profile. Ordinary engine builds never install these hooks.
 
 ## Start a new game
 
@@ -16,11 +16,19 @@ Run the following from the SDK checkout. Use a new directory for each project.
 
 Set `ORRE_XD` to your US disc image before building. The starter keeps XD's title and gameplay until you override them. The launcher supplies its own SDK. Authors use a separate SDK checkout to run the same recipe. Do not distribute a toolchain, executable or installer.
 
+## Colosseum projects
+
+Run `./orre init --engine colosseum ../my-quest` in place of the default init command. Use your own US revision 0 disc (`GC6E01`) through `ORRE_COLOSSEUM` or `discs/GC6E01.iso`. The campaign uses the same source and declared data rules. Build and play need just that disc. The compiled filename ends in `-colosseum` (plus `.exe` on Windows). On Windows the project profile supplies separate application data and cache paths.
+
+Colosseum supports registration at boot, explicit level transitions, hero updates and final battle results. An update returning zero allows normal field processing. The game engine owns its scene and audio. Keep `field_floor`, `leave_floor`, `render`, `hide_particles` and `mix` zero. Registering these XD-only hooks on Colosseum fails at startup.
+
+Publishing a Colosseum listing requires a launcher with support for this engine. Keep the engine and ID stable across updates.
+
 ## The entry point
 
 [The starter](../src/game.c) defines `orre_game()` in `src/game.c`. Return a descriptor and level table with static lifetime. The SDK supplies `orre_game.h` and generates `ORRE_GAME_ID` from the validated manifest. A mismatched ID or API version, undersized descriptor, duplicate level ID, missing start level or rejected boot fails startup.
 
-* `start` is the first registered level. Its loader receives `"boot"` before XD starts its game loop. Use it to initialize state. Defer requests for actors and graphics until the field is ready.
+* `start` is the first registered level. Its loader receives `"boot"` before the host starts its game loop. Use it to initialize state. Defer requests for actors and graphics until the field is ready.
 * Set `field_floor` to a valid XD floor to redirect the native title request. Returning zero from the field update lets XD handle that tick. Returning nonzero consumes the tick.
 * `orre_enter("harbor", "west-door")` looks up a level by its stable string ID and calls its loader with the game-local integer key and named entrance. A successful load sets `orre_current()`. Check the door and resources before mutating the world. If the loader refuses, the registry retains the previous level. It cannot undo your own side effects. Recursive loads are rejected.
 * `leave_floor` releases floor resources. Use `battle_return` to consume the native encounter ID and result. Returning from battle does not trigger the arrival loader again. Keep progress and inventory in your game's own save data. Store stable location IDs or explicitly mapped persistent keys, never memory addresses.

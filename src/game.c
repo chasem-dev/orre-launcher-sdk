@@ -1,6 +1,6 @@
 #include "orre_game.h"
 
-/* The starter keeps the XD field. Register more levels and supply callbacks
+/* The starter keeps the native field. Register more levels and supply callbacks
  * as you replace its world. The registry owns the current level. */
 static int enter(int key, const char *entrance) {
     (void)entrance;

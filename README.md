@@ -1,6 +1,6 @@
 # Orre Launcher SDK
 
-Register, build and package a game on the XD engine for [Orre Launcher](https://github.com/chasem-dev/orre-launcher). This repository includes the `orre` command, the XD build recipe and a working starter. You can create a project without downloading Shadow Legacy or installing the launcher.
+Register, build and package a game on the XD or Colosseum engine for [Orre Launcher](https://github.com/chasem-dev/orre-launcher). This repository includes the `orre` command, both build recipes and a working starter. You can create a project without downloading Shadow Legacy or installing the launcher.
 
 ## Create your first campaign
 
@@ -17,9 +17,11 @@ cd orre-launcher-sdk
 
 Choose a new directory with a lowercase name, using hyphens between words. The directory name becomes the project ID. Keep the SDK in its own directory. Run the commands below from that trusted SDK checkout. A generated campaign contains its manifest, source and assets. It has no build scripts, run scripts or SDK copy.
 
+To target Colosseum instead, run `./orre init --engine colosseum ../my-quest` for a new project. Supply a US revision 0 disc at `../my-quest/discs/GC6E01.iso` or set `ORRE_COLOSSEUM`. This target has its own executable and profile. See [registration and supported callbacks](docs/REGISTERING_GAMES.md).
+
 ### Build and play
 
-Install the [platform tools](src/orre-sdk/README.md#build-tools) and supply your own US Pokémon XD disc image. Put it at `../my-quest/discs/GXXE01.iso` or set `ORRE_XD` to its absolute path.
+Install the [platform tools](src/orre-sdk/README.md#build-tools) and supply the disc for the selected engine. For the default XD target, use your own US Pokémon XD disc image. Put it at `../my-quest/discs/GXXE01.iso` or set `ORRE_XD` to its absolute path.
 
 ```sh
 ./orre check ../my-quest
@@ -27,7 +29,7 @@ Install the [platform tools](src/orre-sdk/README.md#build-tools) and supply your
 ./orre play ../my-quest
 ```
 
-The first build downloads the pinned engine and tools. The starter registers its title and keeps normal XD gameplay. Your compiled game lives under `preview/` and your save profile defaults to `~/.local/share/my-quest-xd`.
+The first build downloads the pinned engine and tools. The starter registers its title and keeps normal gameplay. Your compiled game lives under `preview/` and your save profile defaults to `~/.local/share/my-quest-<engine>`.
 
 ### Make it yours
 

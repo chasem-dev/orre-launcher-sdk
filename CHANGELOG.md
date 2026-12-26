@@ -4,6 +4,7 @@
 
 ### 1.0.0-beta.2
 
+- Create a Colosseum project with `./orre init --engine colosseum ../my-quest`. The default starter still targets XD.
 - Keep the build and launch commands in the SDK. Generated projects no longer contain a shell entry point, startup scripts or their own SDK copy.
 - Register one game with XD using a versioned C interface, named levels and optional engine callbacks. Reject unrecognized files, links and manifest commands.
 - Pass the campaign folder to the SDK command for validation, building, playing and packaging. Beta 1 projects need migration.
