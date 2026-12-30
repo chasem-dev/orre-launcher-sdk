@@ -6,8 +6,6 @@ Register, build and package a game on the XD or Colosseum engine for [Orre Launc
 
 Start with Git, Bash and Python 3. Run these commands in a directory where you want both the SDK and your new project.
 
-For the beta 2 preview, use `--branch feature/managed-campaigns` in the clone command until the release tag is published.
-
 ```sh
 git clone --branch v1.0.0-beta.2 --depth 1 https://github.com/chasem-dev/orre-launcher-sdk.git
 cd orre-launcher-sdk
@@ -50,6 +48,8 @@ Commit your campaign to Git. Run `./orre package ../my-quest` from the SDK to ex
 Launcher maintainers manually review and register public repositories at specific commits. Publishing a repository or package does not list it. The launcher ships its own reviewed copy of the [SDK runtime](src/orre-sdk/README.md).
 
 ## Versions
+
+**Upgrading from Beta 1?** Beta 2 moves build and launch commands into the SDK. Follow the [campaign migration steps](docs/RELEASING.md#update-a-campaign) before using an existing project.
 
 Pin a [release tag](https://github.com/chasem-dev/orre-launcher-sdk/releases) when starting a campaign. Use the same version as the launcher and the campaign manifest.
 
