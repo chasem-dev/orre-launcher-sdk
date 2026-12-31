@@ -46,6 +46,8 @@ pacman -S --needed git make util-linux mingw-w64-x86_64-gcc mingw-w64-x86_64-cma
 
 In `orre.json`, set `sdkRelease` to the exact version in `src/orre-sdk/VERSION`. Use `sdkVersion` 1, `engine` of `xd` or `colosseum` and `recipe` of `game`. Set a nonempty `name`, a lowercase hyphenated `id`, a `major.minor.patch` version and a `status` of `development`, `early-access` or `stable`.
 
+Optionally set top-level `logo` and `background` paths for [Orre Expanded artwork](../../README.md#shelf-artwork). Commit these PNGs in `art/` at the repository root. Only list an image in `outputs` if the game itself needs it under `src/assets/`.
+
 Declare input keys in `inputs.check`, `inputs.build` and `inputs.play`. Build must include all images used for checks or play. Play requires the selected engine disc and cannot require a cartridge. Colosseum projects use exactly `["colosseum"]` for both build and play. The SDK checks image headers before each phase.
 
 | Key | Image | Default location | Override |
@@ -60,7 +62,7 @@ Set absolute paths in your shell. The SDK ignores project `local.env` files. Set
 
 1. Define the game descriptor and its levels in `src/game.c`. Put additional `.h` and `.inc` files in `src/game/`. See [Registering a game](../../docs/REGISTERING_GAMES.md).
 2. Add data under `src/assets/` and declare each file in `outputs`. For example, `src/assets/port/map.bin` becomes `assets/port/map.bin` in the manifest and in the game's working directory. Supported types are `.png`, `.bin`, `.dat` and `.rgba`.
-3. Use letters, digits, underscores and hyphens in path components. Use regular files without executable bits or symlinks. Keep project documentation and optional catalog artwork outside `src/`.
+3. Use letters, digits, underscores and hyphens in path components. Use regular files without executable bits or symlinks. Keep project documentation and shelf artwork outside `src/`.
 4. Test with the same SDK release as the launcher. The recipe has no project-defined shell commands, Python tools or startup hooks. Projects needing new engine features should request an SDK change.
 
 Native code is unrestricted once running. Review all changes, including headers, before approving any revision. Build only in your own development workspace. Never accept a pre-populated `.deps` or `preview` folder from another project. The launcher fetches Git objects and stages only the approved source types into its own build area.

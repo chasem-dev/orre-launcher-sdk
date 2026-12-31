@@ -2,6 +2,10 @@
 
 ## 1.0.0 (in beta)
 
+### Unreleased
+
+- Set optional `logo` and `background` PNG paths in `orre.json` for Orre Expanded. Validation checks the images and packaging includes the committed files.
+
 ### 1.0.0-beta.2
 
 - Create a Colosseum project with `./orre init --engine colosseum ../my-quest`. The default starter still targets XD.

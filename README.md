@@ -41,6 +41,26 @@ Follow [Registering a game](docs/REGISTERING_GAMES.md) for the versioned C inter
 
 The SDK controls the compiler, engine, build steps and launch command. A campaign cannot provide an installer, shell hook, alternate toolchain or launch command. The compiled game runs native code with your permissions. Review the exact source before building or playing it. Keep local build directories and toolchains under your own control.
 
+### Shelf artwork
+
+The SDK on `main` supports optional artwork for Orre Expanded. The original Beta 2 download predates these fields. Use the updated CLI on `main` to validate and package projects that use artwork. Keep your existing `sdkRelease` pin.
+
+Add either or both fields at the top level of `orre.json`, alongside `name` and `version`.
+
+```json
+{
+  "logo": "art/logo.png",
+  "background": "art/background.png"
+}
+```
+
+- A wide transparent **logo** works well for the title and the disc label.
+- A landscape **background** fills the Play screen and the disc. Keep important details away from the edges, which may be cropped.
+- Use repository-relative PNG paths with forward slashes, letters, numbers, underscores and hyphens. Each path can be up to 160 characters. Each PNG can be up to 8 MiB and 4096 pixels per side.
+- Put the images in `art/` at the project root and commit them with the manifest. Shelf images need no entry in `outputs`. Run `./orre validate ../my-quest` to check the files. The SDK includes the declared images in `./orre package`.
+
+Both curated and personal GitHub adventures load images from the selected commit. Beta picks up new artwork on `main`. Stable picks it up with the next numbered release. The launcher keeps the default title or background if an image is unavailable.
+
 ### Share a project
 
 Commit your campaign to Git. Run `./orre package ../my-quest` from the SDK to export the committed project. Only share source and assets you can distribute. Players provide the required game images.

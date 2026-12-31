@@ -38,6 +38,6 @@ See the [C API](../src/orre-sdk/orre_game.h) and [tested two-level example](../s
 
 ## Publish and review
 
-Keep the ID permanent. Put additional headers in `src/game/`, assets in `src/assets/` and optional shelf artwork outside `src/`. Commit the manifest and game files, then run `./orre package ../my-quest` to inspect a source bundle. Publish a public HTTPS Git repository and give the launcher maintainers its exact commit. There is no automatic listing or update.
+Keep the ID permanent. Put additional headers in `src/game/`, assets in `src/assets/` and [optional shelf artwork](../README.md#shelf-artwork) in `art/`. Commit the manifest and game files, then run `./orre package ../my-quest` to inspect a source bundle. Share a public GitHub repository for personal testing or request a curated listing from the launcher maintainers. Follow the [campaign update guide](RELEASING.md#publish-a-campaign-update) to publish new builds and artwork.
 
 The launcher fetches Git objects and stages only permitted source and data. Commands, symlinks, prebuilt binaries and project SDK copies cannot supply build steps. The compiled game is native code with the player's privileges. Review all native code on every update. Shadow Legacy's asset generators have an additional first-party approval in the launcher. New games cannot request that adapter or install their own generators.

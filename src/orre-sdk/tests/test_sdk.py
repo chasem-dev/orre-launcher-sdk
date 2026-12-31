@@ -1,3 +1,4 @@
+import base64
 import json
 import os
 from pathlib import Path
@@ -59,6 +60,65 @@ class Campaign(unittest.TestCase):
         (self.root / "src/game.c").unlink()
         with self.assertRaisesRegex(ValueError, "Missing src/game.c"):
             sdk.project(self.root)
+
+    def test_shelf_artwork(self):
+        png = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=")
+        self.data.update(logo="art/title.png", background="src/art/sky.png")
+        self.file.write_text(json.dumps(self.data))
+        for field in ("logo", "background"):
+            path = self.root / self.data[field]
+            path.parent.mkdir(parents=True)
+            path.write_bytes(png)
+        (self.root / "art/private.png").write_bytes(png)
+        data = sdk.project(self.root)
+        self.assertEqual(sdk.check_artwork(self.root, data), {"art/title.png", "src/art/sky.png"})
+        self.assertNotIn("art/sky.png", sdk.sources(self.root, data))
+        self.git("init", "-q")
+        self.git("add", "src", "orre.json", "art/private.png")
+        self.git("commit", "-qm", "project")
+        with self.assertRaisesRegex(ValueError, "Commit the declared artwork"):
+            sdk.package(self.root, data)
+        self.git("add", "art/title.png")
+        self.git("commit", "-qm", "art")
+        sdk.package(self.root, data)
+        with tarfile.open(next((self.root / "preview").glob("*.tar.gz"))) as archive:
+            images = {name.split("/", 1)[1] for name in archive.getnames() if name.endswith(".png")}
+            self.assertEqual(images, {"art/title.png", "src/art/sky.png"})
+        logo = self.root / data["logo"]
+        logo.write_bytes(png + b"changed")
+        with self.assertRaisesRegex(ValueError, "Commit your project source"):
+            sdk.package(self.root, data)
+        for invalid in (b"html", bytes(len(png)), png[:16] + (4097).to_bytes(4, "big") + png[20:]):
+            logo.write_bytes(invalid)
+            with self.assertRaises(ValueError):
+                sdk.check_artwork(self.root, data)
+        logo.unlink()
+        with self.assertRaisesRegex(ValueError, "Missing artwork"):
+            sdk.check_artwork(self.root, data)
+        # Shelf files are optional in a staged build.
+        sdk.project(self.root)
+
+    def test_oversized_and_linked_artwork(self):
+        logo = self.root / "logo.png"
+        with logo.open("wb") as file:
+            file.truncate(8 * 1024 * 1024 + 1)
+        with self.assertRaisesRegex(ValueError, "Invalid artwork size"):
+            sdk.check_artwork(self.root, {"logo": "logo.png"})
+        try:
+            (self.root / "art").symlink_to(self.root, target_is_directory=True)
+        except OSError as error:
+            if getattr(error, "winerror", None) == 1314:
+                self.skipTest("Windows has not granted permission to create symbolic links")
+            raise
+        with self.assertRaisesRegex(ValueError, "Unexpected artwork link"):
+            sdk.check_artwork(self.root, {"logo": "art/logo.png"})
+
+    def test_bad_artwork_paths(self):
+        for name in (None, [], 5, "https://site/image.png", "x.svg", "/logo.png", "x/../logo.png",
+                     "discs/file.png", "preview/art.png", "x" * 157 + ".png"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                self.file.write_text(json.dumps({**self.data, "logo": name}))
+                sdk.project(self.root)
 
     def test_reject_source_link(self):
         try:
