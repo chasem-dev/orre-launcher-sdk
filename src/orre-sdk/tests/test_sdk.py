@@ -141,6 +141,15 @@ class Campaign(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Remove tracked tools", result.stderr)
 
+    def test_beta_2_project_compatibility(self):
+        self.data["sdkRelease"] = "1.0.0-beta.2"
+        self.file.write_text(json.dumps(self.data))
+        self.assertEqual(sdk.project(self.root), self.data)
+        for pin in ("1.0.0-beta.1", "1.0.0-beta.4", "1.0.0"):
+            with self.subTest(pin=pin), self.assertRaisesRegex(ValueError, "Expected SDK"):
+                self.file.write_text(json.dumps({**self.data, "sdkRelease": pin}))
+                sdk.project(self.root)
+
     def test_version_pin(self):
         self.assertEqual(self.data["sdkRelease"], sdk.VERSION)
         for version in ("1.0.0", "1.5.0-beta.2", "1.5.1"):

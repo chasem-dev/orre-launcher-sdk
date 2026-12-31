@@ -2,9 +2,11 @@
 
 ## 1.0.0 (in beta)
 
-### Unreleased
+### 1.0.0-beta.3
 
 - Set optional `logo` and `background` PNG paths in `orre.json` for Orre Expanded. Validation checks the images and packaging includes the committed files.
+- Create XD or Colosseum projects pinned to Beta 3 and keep using existing Beta 2 projects without editing their manifests.
+- Follow the [adventure publishing guide](docs/RELEASING.md#publish-a-campaign-update) to offer every commit on `main` through Beta and numbered releases through Stable.
 
 ### 1.0.0-beta.2
 

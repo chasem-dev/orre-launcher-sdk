@@ -7,7 +7,7 @@ Register, build and package a game on the XD or Colosseum engine for [Orre Launc
 Start with Git, Bash and Python 3. Run these commands in a directory where you want both the SDK and your new project.
 
 ```sh
-git clone --branch v1.0.0-beta.2 --depth 1 https://github.com/chasem-dev/orre-launcher-sdk.git
+git clone --branch v1.0.0-beta.3 --depth 1 https://github.com/chasem-dev/orre-launcher-sdk.git
 cd orre-launcher-sdk
 ./orre init ../my-quest
 ./orre validate ../my-quest
@@ -43,7 +43,7 @@ The SDK controls the compiler, engine, build steps and launch command. A campaig
 
 ### Shelf artwork
 
-The SDK on `main` supports optional artwork for Orre Expanded. The original Beta 2 download predates these fields. Use the updated CLI on `main` to validate and package projects that use artwork. Keep your existing `sdkRelease` pin.
+Use [SDK Beta 3](https://github.com/chasem-dev/orre-launcher-sdk/releases/tag/v1.0.0-beta.3) to validate and package optional artwork for Orre Expanded. New projects use `1.0.0-beta.3`. The Beta 3 CLI also accepts projects pinned to `1.0.0-beta.2` without rewriting their manifests.
 
 Add either or both fields at the top level of `orre.json`, alongside `name` and `version`.
 
@@ -71,12 +71,12 @@ Launcher maintainers review and register public repositories for Orre Expanded. 
 
 **Upgrading from Beta 1?** Beta 2 moves build and launch commands into the SDK. Follow the [campaign migration steps](docs/RELEASING.md#update-a-campaign) before using an existing project.
 
-Pin a [release tag](https://github.com/chasem-dev/orre-launcher-sdk/releases) when starting a campaign. Use the same version as the launcher and the campaign manifest.
+Pin a [release tag](https://github.com/chasem-dev/orre-launcher-sdk/releases) when starting a campaign. Use a version supported by the launcher. Existing Beta 2 projects can keep their pin when using the Beta 3 tools.
 
 | Field in `orre.json` | Purpose |
 | --- | --- |
 | `sdkVersion` | Major compatibility level understood by the launcher. |
-| `sdkRelease` | Exact version required from the launcher or local SDK installation. |
+| `sdkRelease` | Exact SDK release targeted by the campaign. The launcher and local CLI must support this pin. |
 | `version` | Your campaign release, independent of the SDK. |
 
 See the [changelog](CHANGELOG.md) and [release guide](docs/RELEASING.md) for the stable and beta process.
