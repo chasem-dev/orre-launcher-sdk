@@ -45,7 +45,7 @@ The SDK controls the compiler, engine, build steps and launch command. A campaig
 
 Commit your campaign to Git. Run `./orre package ../my-quest` from the SDK to export the committed project. Only share source and assets you can distribute. Players provide the required game images.
 
-Launcher maintainers manually review and register public repositories at specific commits. Publishing a repository or package does not list it. The launcher ships its own reviewed copy of the [SDK runtime](src/orre-sdk/README.md).
+Launcher maintainers review and register public repositories for Orre Expanded. Once approved, a campaign can [publish updates](docs/RELEASING.md#publish-a-campaign-update) through its own GitHub or GitLab releases. The launcher ships its own reviewed copy of the [SDK runtime](src/orre-sdk/README.md).
 
 ## Versions
 
