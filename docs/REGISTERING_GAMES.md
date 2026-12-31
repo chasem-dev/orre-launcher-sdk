@@ -1,6 +1,6 @@
 # Registering an XD or Colosseum game
 
-There are two registration steps. The launcher team approves a public repository, project ID, engine and release channel for the Orre Expanded shelf. The executable compiled from a [published release](RELEASING.md#publish-a-campaign-update) registers one game with the selected host at startup. Each game gets a separate executable and save profile. Ordinary engine builds never install these hooks.
+There are two registration steps. The launcher team approves a public repository, project ID, engine and default channel for the Orre Expanded shelf. The executable compiled from the [selected Stable or Beta commit](RELEASING.md#publish-a-campaign-update) registers one game with the selected host at startup. Each game gets a separate executable and save profile. Ordinary engine builds never install these hooks.
 
 ## Start a new game
 

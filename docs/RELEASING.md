@@ -31,11 +31,11 @@ Install the reviewed SDK alongside the project. Register a game in `src/game.c`.
 
 ## Publish a campaign update
 
-The launcher team must first approve your public repository, campaign ID, engine and channel. Approval trusts future compatible releases to run native code on players’ computers. Protect the publishing branch and review each release.
+The launcher team must first approve your public repository, campaign ID, engine and default channel. Approval trusts compatible releases and commits on the main branch to run native code on players’ computers. Protect main and review changes before merging.
 
 1. Set the campaign’s `version` in `orre.json` to a higher three-part number, for example `1.2.3`. Keep `sdkVersion` and `sdkRelease` tied to the SDK you use.
 2. Run `./orre validate ../my-quest`, build and test your campaign, then commit the manifest with the source.
 3. For the default stable channel, publish a GitHub or GitLab release tagged `v1.2.3` at that commit. The version must match the manifest. Drafts, prereleases and tags without a published release are skipped.
 4. Open Orre Expanded and refresh. The launcher reads the manifest at the published commit. A compatible update needs no launcher release.
 
-For projects registered on the Beta channel, publish a release tagged `beta-<full 40-character commit SHA>` at that same commit instead. A newer published Beta can deliver a fix with the same campaign version. Shadow Legacy automates this from `main`, including changes to `orre.json` alone.
+Players choose **Stable** or **Beta** separately for each adventure in Orre Expanded. Stable follows the numbered releases above. Beta follows every commit on `main` and uses `orre.json` from that exact commit. No tag or separate branch is needed for Beta. A fix can keep the same campaign version. Both channels share the campaign save profile, so preserve compatibility with existing saves.
