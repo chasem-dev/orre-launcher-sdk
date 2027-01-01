@@ -24,6 +24,29 @@ Colosseum supports registration at boot, explicit level transitions, hero update
 
 Publishing a Colosseum listing requires a launcher with support for this engine. Keep the engine and ID stable across updates.
 
+## Replacing engine functions
+
+A game that needs more than the callbacks below can replace engine functions. List each one in the optional `wraps` field of `orre.json`:
+
+```json
+"wraps": ["FlashSystemDraw"]
+```
+
+Define `__wrap_FlashSystemDraw` in the game's source, and call `__real_FlashSystemDraw` for the original. The list must match the `__wrap_` functions in the source exactly, so a reviewer sees every replaced function in one place. The build stops if the engine already wraps a listed function. `ORRE_WRAPS` is defined when the list is not empty.
+
+## Optional graphics
+
+Games build with OpenGL and the engine's own lighting. A game can ask for more in the optional `graphics` field of `orre.json`:
+
+```json
+"graphics": ["vulkan", "light"]
+```
+
+* `vulkan` also builds the engine's Vulkan renderer and starts the game with it. `SMS_GX_BACKEND=opengl` still selects OpenGL. The first build downloads the renderer's pinned sources.
+* `light` adds a scene light to this game's copy of the drawing library: a sun or moon with shadows, sky, haze and lamps. It needs `vulkan` and the XD engine, and builds on Windows only so far. Include `orre_light.h`, call `orre_light()` for each picture and mark sky, water and windows with `orre_light_surface()`. Nothing changes until the game makes the first call. Further effects (sea, lava, clouds, night) are listed at the end of the header.
+
+Both are off when they are not listed. A build without them uses the same options and engine sources as before, also after another game's build in the same folder.
+
 ## The entry point
 
 [The starter](../src/game.c) defines `orre_game()` in `src/game.c`. Return a descriptor and level table with static lifetime. The SDK supplies `orre_game.h` and generates `ORRE_GAME_ID` from the validated manifest. A mismatched ID or API version, undersized descriptor, duplicate level ID, missing start level or rejected boot fails startup.
