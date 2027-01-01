@@ -120,6 +120,43 @@ class Campaign(unittest.TestCase):
                 self.file.write_text(json.dumps({**self.data, "logo": name}))
                 sdk.project(self.root)
 
+    def test_wrapped_engine_functions(self):
+        code = self.root / "src/game/hooks.inc"
+        code.write_text("void __real_FlashSystemDraw(void);\nvoid __wrap_FlashSystemDraw(void) { __real_FlashSystemDraw(); }\n")
+        with self.assertRaisesRegex(ValueError, "differ: FlashSystemDraw"):
+            sdk.project(self.root)
+        for wraps in (["FlashSystemDraw", "FlashSystemDraw"], ["FlashSystemDraw,--defsym=x"], "FlashSystemDraw", [1]):
+            self.data["wraps"] = wraps
+            self.file.write_text(json.dumps(self.data))
+            with self.assertRaisesRegex(ValueError, "engine function names"):
+                sdk.project(self.root)
+        self.data["wraps"] = ["FlashSystemDraw", "FlashSystemInit"]
+        self.file.write_text(json.dumps(self.data))
+        with self.assertRaisesRegex(ValueError, "differ: FlashSystemInit"):
+            sdk.project(self.root)
+        self.data["wraps"] = ["FlashSystemDraw"]
+        self.file.write_text(json.dumps(self.data))
+        self.assertEqual(sdk.project(self.root)["wraps"], ["FlashSystemDraw"])
+
+    def test_graphics_are_off_unless_listed(self):
+        def listed(value):
+            self.data["graphics"] = value
+            self.file.write_text(json.dumps(self.data))
+            return sdk.project(self.root)
+
+        def shown():
+            return subprocess.check_output([sys.executable, str(sdk.SDK / "sdk.py"), "graphics", str(self.root)], text=True)
+
+        self.assertNotIn("graphics", self.data)
+        self.assertEqual(shown().strip(), "")
+        for wrong in ("vulkan", ["metal"], ["vulkan", "vulkan"], [1], [["vulkan"]]):
+            with self.assertRaisesRegex(ValueError, "graphics may list"):
+                listed(wrong)
+        with self.assertRaisesRegex(ValueError, "needs vulkan"):
+            listed(["light"])
+        self.assertEqual(listed(["vulkan", "light"])["graphics"], ["vulkan", "light"])
+        self.assertEqual(shown().strip(), "vulkan light")
+
     def test_reject_source_link(self):
         try:
             (self.root / "src/game/other.h").symlink_to(self.file)
