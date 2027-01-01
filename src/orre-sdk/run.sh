@@ -11,6 +11,7 @@ if [[ $1 == play ]]; then
     orre_profile
     disc=$(realpath "$orre_disc")
     if [[ -n $ORRE_WINDOWS ]]; then disc=$(cygpath -m "$disc"); fi
+    if [[ $orre_graphics == *" vulkan "* ]]; then export SMS_GX_BACKEND=${SMS_GX_BACKEND:-vulkan}; fi
     cd "$game"
     exec "./$exe" "$disc"
 fi

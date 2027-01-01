@@ -1,8 +1,10 @@
 """Wire one registered game into an isolated export of the pinned engine."""
 from pathlib import Path
 import json
+import os
 import re
 import shutil
+import subprocess
 import sys
 
 SDK = Path(__file__).resolve().parent
@@ -25,6 +27,27 @@ def install(project, engine):
     if modules.is_dir():
         shutil.copytree(modules, host / "game")
     target = manifest["engine"]
+    wraps = manifest.get("wraps", [])
+    if wraps:
+        # The linker calls __wrap_NAME for NAME. The engine wraps some functions itself: one wrap per function.
+        link = engine / "tools/link.py"
+        text = link.read_text(encoding="utf-8")
+        anchor = "# sms_gx's Vulkan backend needs glslang"
+        taken = [name for name in wraps if re.search(rf"--wrap={re.escape(name)}\b", text)]
+        if taken or text.count(anchor) != 1:
+            raise ValueError("The engine already wraps " + ", ".join(taken) if taken else "Linker options changed")
+        added = "".join(f",--wrap={name}" for name in wraps)
+        link.write_text(text.replace(anchor, f"WRAP += {added!r}  # orre.json\n{anchor}"), encoding="utf-8")
+        with (host / "orre_identity.h").open("a", encoding="utf-8") as out:
+            out.write("#define ORRE_WRAPS 1\n")
+    if "light" in manifest.get("graphics", []):
+        if os.name != "nt" and not os.getenv("ORRE_WINDOWS"):
+            raise ValueError("The scene light is only available on Windows so far")
+        # Only this export of the engine is changed. git must not take it for a part of a repository around it.
+        subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn",
+                        str(SDK / "light/light.patch")], cwd=engine, check=True,
+                       env=dict(os.environ, GIT_CEILING_DIRECTORIES=engine.resolve().parent.as_posix()))
+        shutil.copyfile(SDK / "light/orre_light.h", host / "orre_light.h")
 
     def hook(name, anchor, code, before=False):
         file = host / name
