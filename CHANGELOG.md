@@ -2,6 +2,11 @@
 
 ## 1.0.0 (in beta)
 
+### Unreleased
+
+- Let a game replace engine functions it lists in the optional `wraps` field.
+- Let a game ask for the Vulkan renderer and a scene light with the optional `graphics` field. Both stay off for every other game.
+
 ### 1.0.0-beta.3
 
 - Set optional `logo` and `background` PNG paths in `orre.json` for Orre Expanded. Validation checks the images and packaging includes the committed files.
