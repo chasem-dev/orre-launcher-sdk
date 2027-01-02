@@ -24,6 +24,35 @@ Colosseum supports registration at boot, explicit level transitions, hero update
 
 Publishing a Colosseum listing requires a launcher with support for this engine. Keep the engine and ID stable across updates.
 
+## Replacing engine functions
+
+Set `sdkRelease` to `1.0.0-beta.4` to use `wraps` or `graphics`. An XD or Colosseum game can override multiple game functions. List each one in the optional `wraps` field of `orre.json`:
+
+```json
+"wraps": ["FlashSystemDraw"]
+```
+
+Define `__wrap_FlashSystemDraw` in the game's source with the original calling convention and signature. Call `__real_FlashSystemDraw` when you want the original behavior. The SDK defines `ORRE_WRAPS` when the list is nonempty. Calls resolved within one compilation unit may never reach a linker wrapper.
+
+`./orre validate` checks manifest syntax, paths and the limit of 256 unique names. **Run `./orre build` to verify overrides.** Before linking, the SDK reads the compiled campaign object. Every public wrapper must match the manifest, even when defined through a header or macro. Comments and unused declarations do not count. Original calls must also be declared.
+
+The build derives eligible targets from the selected game's function table and compiled game and REL objects. It excludes data, stubs, runtime and host functions, ambiguous definitions and functions the engine already wraps. Use the exact compiled symbol name. Keep campaign helpers static to avoid naming conflicts. Recheck signatures when changing engine pins.
+
+This validation checks how the game links. Native code retains the player's permissions. Only build a revision you trust, even if it declares no overrides.
+
+## Optional graphics
+
+Games build with OpenGL and the engine's own lighting. A game can ask for more in the optional `graphics` field of `orre.json`:
+
+```json
+"graphics": ["vulkan", "light"]
+```
+
+* `vulkan` also builds the engine's Vulkan renderer and starts the game with it. `SMS_GX_BACKEND=opengl` still selects OpenGL. The first build downloads the renderer's pinned sources.
+* `light` adds a scene light to this game's copy of the drawing library: a sun or moon with shadows, sky, haze and lamps. It needs `vulkan` and the XD engine, and builds on Windows only so far. Include `orre_light.h`, call `orre_light()` for each picture and mark sky, water and windows with `orre_light_surface()`. Nothing changes until the game makes the first call. Further effects (sea, lava, clouds, night) are listed at the end of the header.
+
+Both are off when they are not listed. A build without them uses the same options and engine sources as before, also after another game's build in the same folder.
+
 ## The entry point
 
 [The starter](../src/game.c) defines `orre_game()` in `src/game.c`. Return a descriptor and level table with static lifetime. The SDK supplies `orre_game.h` and generates `ORRE_GAME_ID` from the validated manifest. A mismatched ID or API version, undersized descriptor, duplicate level ID, missing start level or rejected boot fails startup.

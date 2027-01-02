@@ -80,7 +80,12 @@ class Colosseum(unittest.TestCase):
         (host / "main.c").write_text("    low_memory();\n")
         (host / "cheathooks.c").write_text("    const int free = free_to_walk();\n")
         (host / "coop.c").write_text("    return result;\n}\n")
+        (root / "tools").mkdir()
+        link = root / "tools/link.py"
+        link.write_text("# sms_gx's Vulkan backend needs glslang")
         sdk.overlay(self.project, self.data, root)
+        self.assertIn("checked_flags([], WRAP", link.read_text())
+        self.assertTrue((root / "tools/orre_wraps.py").is_file())
         self.assertIn("orre_boot();", (host / "main.c").read_text())
         self.assertIn("orre_update(free)", (host / "cheathooks.c").read_text())
         self.assertIn("orre_result(id,result)", (host / "coop.c").read_text())

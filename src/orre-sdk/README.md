@@ -44,7 +44,7 @@ pacman -S --needed git make util-linux mingw-w64-x86_64-gcc mingw-w64-x86_64-cma
 
 ## Manifest and inputs
 
-For new projects, set `sdkRelease` in `orre.json` to the exact version in `src/orre-sdk/VERSION`. Beta 3 also accepts existing Beta 2 projects. Use `sdkVersion` 1, `engine` of `xd` or `colosseum` and `recipe` of `game`. Set a nonempty `name`, a lowercase hyphenated `id`, a `major.minor.patch` version and a `status` of `development`, `early-access` or `stable`.
+For new projects, set `sdkRelease` in `orre.json` to the exact version in `src/orre-sdk/VERSION`. Beta 4 also accepts existing Beta 2 and 3 projects. Pin Beta 4 to use `wraps` or `graphics`. Use `sdkVersion` 1, `engine` of `xd` or `colosseum` and `recipe` of `game`. Set a nonempty `name`, a lowercase hyphenated `id`, a `major.minor.patch` version and a `status` of `development`, `early-access` or `stable`.
 
 Optionally set top-level `logo` and `background` paths for [Orre Expanded artwork](../../README.md#shelf-artwork). Commit these PNGs in `art/` at the repository root. Only list an image in `outputs` if the game itself needs it under `src/assets/`.
 

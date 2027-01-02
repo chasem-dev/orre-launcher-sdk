@@ -120,6 +120,38 @@ class Campaign(unittest.TestCase):
                 self.file.write_text(json.dumps({**self.data, "logo": name}))
                 sdk.project(self.root)
 
+    def test_wrapped_engine_functions(self):
+        for wraps in (["FlashSystemDraw", "FlashSystemDraw"], ["FlashSystemDraw,--defsym=x"], "FlashSystemDraw", [1]):
+            self.data["wraps"] = wraps
+            self.file.write_text(json.dumps(self.data))
+            with self.assertRaisesRegex(ValueError, "engine function names"):
+                sdk.project(self.root)
+        self.data["wraps"] = ["FlashSystemDraw", "FlashSystemInit"]
+        self.file.write_text(json.dumps(self.data))
+        self.assertEqual(sdk.project(self.root)["wraps"], self.data["wraps"])
+        self.data["wraps"] = ["FlashSystemDraw"]
+        self.file.write_text(json.dumps(self.data))
+        self.assertEqual(sdk.project(self.root)["wraps"], ["FlashSystemDraw"])
+
+    def test_graphics_are_off_unless_listed(self):
+        def listed(value):
+            self.data["graphics"] = value
+            self.file.write_text(json.dumps(self.data))
+            return sdk.project(self.root)
+
+        def shown():
+            return subprocess.check_output([sys.executable, str(sdk.SDK / "sdk.py"), "graphics", str(self.root)], text=True)
+
+        self.assertNotIn("graphics", self.data)
+        self.assertEqual(shown().strip(), "")
+        for wrong in ("vulkan", ["metal"], ["vulkan", "vulkan"], [1], [["vulkan"]]):
+            with self.assertRaisesRegex(ValueError, "graphics may list"):
+                listed(wrong)
+        with self.assertRaisesRegex(ValueError, "needs vulkan"):
+            listed(["light"])
+        self.assertEqual(listed(["vulkan", "light"])["graphics"], ["vulkan", "light"])
+        self.assertEqual(shown().strip(), "vulkan light")
+
     def test_reject_source_link(self):
         try:
             (self.root / "src/game/other.h").symlink_to(self.file)
@@ -141,11 +173,16 @@ class Campaign(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Remove tracked tools", result.stderr)
 
-    def test_beta_2_project_compatibility(self):
-        self.data["sdkRelease"] = "1.0.0-beta.2"
-        self.file.write_text(json.dumps(self.data))
-        self.assertEqual(sdk.project(self.root), self.data)
-        for pin in ("1.0.0-beta.1", "1.0.0-beta.4", "1.0.0"):
+    def test_older_project_compatibility(self):
+        for pin in ("1.0.0-beta.2", "1.0.0-beta.3"):
+            self.data["sdkRelease"] = pin
+            self.file.write_text(json.dumps(self.data))
+            self.assertEqual(sdk.project(self.root), self.data)
+            for field in ("wraps", "graphics"):
+                self.file.write_text(json.dumps({**self.data, field: []}))
+                with self.assertRaisesRegex(ValueError, "require SDK Beta 4"):
+                    sdk.project(self.root)
+        for pin in ("1.0.0-beta.1", "1.0.0-beta.5", "1.0.0"):
             with self.subTest(pin=pin), self.assertRaisesRegex(ValueError, "Expected SDK"):
                 self.file.write_text(json.dumps({**self.data, "sdkRelease": pin}))
                 sdk.project(self.root)

@@ -2,6 +2,12 @@
 
 ## 1.0.0 (in beta)
 
+### 1.0.0-beta.4
+
+- Declare game function overrides in `wraps`. The build checks compiled wrappers against the selected game's functions and rejects conflicts with the engine.
+- Keep Beta 2 and Beta 3 campaigns on their existing pins. The SDK uses the launcher's updated engine with Windows startup and linking fixes.
+- Let a game ask for the Vulkan renderer and a scene light with the optional `graphics` field. Both stay off for every other game.
+
 ### 1.0.0-beta.3
 
 - Set optional `logo` and `background` PNG paths in `orre.json` for Orre Expanded. Validation checks the images and packaging includes the committed files.
