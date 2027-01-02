@@ -2,9 +2,10 @@
 
 ## 1.0.0 (in beta)
 
-### Unreleased
+### 1.0.0-beta.4
 
-- Let a game replace engine functions it lists in the optional `wraps` field.
+- Declare game function overrides in `wraps`. The build checks compiled wrappers against the selected game's functions and rejects conflicts with the engine.
+- Keep Beta 2 and Beta 3 campaigns on their existing pins. The SDK uses the launcher's updated engine with Windows startup and linking fixes.
 - Let a game ask for the Vulkan renderer and a scene light with the optional `graphics` field. Both stay off for every other game.
 
 ### 1.0.0-beta.3

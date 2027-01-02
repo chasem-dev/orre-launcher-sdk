@@ -23,8 +23,6 @@ orre_init() {
         colosseum) orre_disc=$ORRE_COLOSSEUM ;;
         *) echo "Unsupported Orre engine" >&2; return 1 ;;
     esac
-    orre_graphics=$(orre_manifest graphics)
-    orre_graphics=" ${orre_graphics%$'\r'} "
     tree=${ORRE_TREE:-"$deps/tree/$orre_host"}
     exe=$orre_id-$orre_host${ORRE_WINDOWS:+.exe}
     export ORRE_PROFILE=${ORRE_PROFILE:-"$HOME/.local/share/$orre_id-$orre_host"}

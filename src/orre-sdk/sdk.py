@@ -83,9 +83,9 @@ def project(root):
     artwork_paths(data)
     require(type(data["sdkVersion"]) is int and data["sdkVersion"] == API, f"Expected sdkVersion {API}")
     check_release(data["sdkRelease"])
-    # Beta 3 adds optional artwork without changing the Beta 2 game recipe.
-    compatible = VERSION == "1.0.0-beta.3" and data["sdkRelease"] == "1.0.0-beta.2"
-    require(data["sdkRelease"] == VERSION or compatible, f"Expected SDK {VERSION}")
+    require(data["sdkRelease"] in ("1.0.0-beta.2", "1.0.0-beta.3", VERSION), f"Expected SDK {VERSION}")
+    if "wraps" in data or "graphics" in data:
+        require(data["sdkRelease"] == "1.0.0-beta.4", "wraps and graphics require SDK Beta 4")
     require(data["engine"] in ("xd", "colosseum") and data["recipe"] == "game",
             "Expected a registered XD or Colosseum game recipe")
     require(isinstance(data["id"], str) and re.fullmatch(ID, data["id"]) and len(data["id"]) <= 64, "Invalid project id")
@@ -119,13 +119,8 @@ def project(root):
             and len(set(graphics)) == len(graphics), "graphics may list: " + ", ".join(GRAPHICS))
     require("light" not in graphics or ("vulkan" in graphics and data["engine"] == "xd"),
             "The scene light needs vulkan and the XD engine")
-    files = sources(root, data)
-    defined = set()
-    for name, file in files.items():
-        if not name.startswith("assets/"):
-            defined.update(re.findall(r"\b__wrap_(\w+)\s*\(", file.read_text(encoding="utf-8")))
-    require(defined == set(wraps), "wraps and the __wrap_ functions in the source differ: "
-            + ", ".join(sorted(defined ^ set(wraps))))
+    # The linker checks the actual compiled wrappers, including macros and headers.
+    sources(root, data)
     return data
 
 

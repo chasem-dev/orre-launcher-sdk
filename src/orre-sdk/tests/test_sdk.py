@@ -121,10 +121,6 @@ class Campaign(unittest.TestCase):
                 sdk.project(self.root)
 
     def test_wrapped_engine_functions(self):
-        code = self.root / "src/game/hooks.inc"
-        code.write_text("void __real_FlashSystemDraw(void);\nvoid __wrap_FlashSystemDraw(void) { __real_FlashSystemDraw(); }\n")
-        with self.assertRaisesRegex(ValueError, "differ: FlashSystemDraw"):
-            sdk.project(self.root)
         for wraps in (["FlashSystemDraw", "FlashSystemDraw"], ["FlashSystemDraw,--defsym=x"], "FlashSystemDraw", [1]):
             self.data["wraps"] = wraps
             self.file.write_text(json.dumps(self.data))
@@ -132,8 +128,7 @@ class Campaign(unittest.TestCase):
                 sdk.project(self.root)
         self.data["wraps"] = ["FlashSystemDraw", "FlashSystemInit"]
         self.file.write_text(json.dumps(self.data))
-        with self.assertRaisesRegex(ValueError, "differ: FlashSystemInit"):
-            sdk.project(self.root)
+        self.assertEqual(sdk.project(self.root)["wraps"], self.data["wraps"])
         self.data["wraps"] = ["FlashSystemDraw"]
         self.file.write_text(json.dumps(self.data))
         self.assertEqual(sdk.project(self.root)["wraps"], ["FlashSystemDraw"])
@@ -178,11 +173,16 @@ class Campaign(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Remove tracked tools", result.stderr)
 
-    def test_beta_2_project_compatibility(self):
-        self.data["sdkRelease"] = "1.0.0-beta.2"
-        self.file.write_text(json.dumps(self.data))
-        self.assertEqual(sdk.project(self.root), self.data)
-        for pin in ("1.0.0-beta.1", "1.0.0-beta.4", "1.0.0"):
+    def test_older_project_compatibility(self):
+        for pin in ("1.0.0-beta.2", "1.0.0-beta.3"):
+            self.data["sdkRelease"] = pin
+            self.file.write_text(json.dumps(self.data))
+            self.assertEqual(sdk.project(self.root), self.data)
+            for field in ("wraps", "graphics"):
+                self.file.write_text(json.dumps({**self.data, field: []}))
+                with self.assertRaisesRegex(ValueError, "require SDK Beta 4"):
+                    sdk.project(self.root)
+        for pin in ("1.0.0-beta.1", "1.0.0-beta.5", "1.0.0"):
             with self.subTest(pin=pin), self.assertRaisesRegex(ValueError, "Expected SDK"):
                 self.file.write_text(json.dumps({**self.data, "sdkRelease": pin}))
                 sdk.project(self.root)

@@ -26,13 +26,19 @@ Publishing a Colosseum listing requires a launcher with support for this engine.
 
 ## Replacing engine functions
 
-A game that needs more than the callbacks below can replace engine functions. List each one in the optional `wraps` field of `orre.json`:
+Set `sdkRelease` to `1.0.0-beta.4` to use `wraps` or `graphics`. An XD or Colosseum game can override multiple game functions. List each one in the optional `wraps` field of `orre.json`:
 
 ```json
 "wraps": ["FlashSystemDraw"]
 ```
 
-Define `__wrap_FlashSystemDraw` in the game's source, and call `__real_FlashSystemDraw` for the original. The list must match the `__wrap_` functions in the source exactly, so a reviewer sees every replaced function in one place. The build stops if the engine already wraps a listed function. `ORRE_WRAPS` is defined when the list is not empty.
+Define `__wrap_FlashSystemDraw` in the game's source with the original calling convention and signature. Call `__real_FlashSystemDraw` when you want the original behavior. The SDK defines `ORRE_WRAPS` when the list is nonempty. Calls resolved within one compilation unit may never reach a linker wrapper.
+
+`./orre validate` checks manifest syntax, paths and the limit of 256 unique names. **Run `./orre build` to verify overrides.** Before linking, the SDK reads the compiled campaign object. Every public wrapper must match the manifest, even when defined through a header or macro. Comments and unused declarations do not count. Original calls must also be declared.
+
+The build derives eligible targets from the selected game's function table and compiled game and REL objects. It excludes data, stubs, runtime and host functions, ambiguous definitions and functions the engine already wraps. Use the exact compiled symbol name. Keep campaign helpers static to avoid naming conflicts. Recheck signatures when changing engine pins.
+
+This validation checks how the game links. Native code retains the player's permissions. Only build a revision you trust, even if it declares no overrides.
 
 ## Optional graphics
 

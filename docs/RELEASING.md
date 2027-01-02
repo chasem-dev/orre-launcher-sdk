@@ -7,7 +7,7 @@ Like [sms-mod-sdk](https://github.com/chasem-dev/sms-mod-sdk), the SDK uses `vX.
 - A major version changes the launcher contract. Coordinate a new major with the launcher before publishing campaigns that require it.
 - A minor version adds compatible features. Test those features in numbered betas before declaring them stable. A feature introduced in beta may change in the next beta.
 - A patch fixes the existing recipe, tools or documentation.
-- A managed campaign pins the SDK version in its manifest. The launcher checks the pin against the releases its bundled runtime explicitly supports. Beta 3 accepts both `1.0.0-beta.2` and `1.0.0-beta.3`. Changes to the recipe require a launcher update.
+- A managed campaign pins the SDK version in its manifest. The launcher checks the pin against the releases its bundled runtime explicitly supports. Beta 4 accepts Beta 2, 3 and 4 campaigns. Changes to the recipe require a launcher update.
 
 ## Cut a release
 
@@ -27,7 +27,7 @@ The tag workflow checks the version and runs the offline tests on Linux and macO
 
 ## Update a campaign
 
-For a Beta 2 project, install the Beta 3 SDK alongside it and run `./orre validate ../my-quest`. You can keep your existing pin. For Beta 1 or older projects, follow the migration steps below.
+For a Beta 2 or 3 project, install the Beta 4 SDK alongside it and run `./orre validate ../my-quest`. You can keep your existing pin. For Beta 1 or older projects, follow the migration steps below.
 
 Install the reviewed SDK alongside the project. Register a game in `src/game.c`. Move additional headers to `src/game` and declared data to `src/assets`. Remove the old project SDK, shell scripts and command wrappers. Set `recipe` to `game`, update `sdkRelease` and validate from the SDK folder. Review and test before publishing a new project commit. Keep the same ID and engine to preserve the player’s save profile.
 
